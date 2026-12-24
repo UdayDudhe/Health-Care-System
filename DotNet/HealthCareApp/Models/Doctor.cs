@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace HealthCareApp.Models;
@@ -34,6 +34,8 @@ public partial class Doctor
     public string? Pincode { get; set; }
 
     public string? State { get; set; }
+
+    public int? Experience { get; set; }
 
     public virtual ICollection<AppointmentTime> AppointmentTimes { get; set; } = new List<AppointmentTime>();
 

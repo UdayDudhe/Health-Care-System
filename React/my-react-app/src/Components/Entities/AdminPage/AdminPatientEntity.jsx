@@ -1,90 +1,75 @@
-import React from "react";
+import React, { useState } from "react";
+import { apiClient } from "../../../api/client";
 import "./AdminDoctorEntity.css";
 
-function AdminPatientEntity(prop) {
+function AdminPatientEntity({
+  patient_id,
+  first_name,
+  last_name,
+  address,
+  city,
+  state,
+  pincode,
+  phone_number,
+  email_id,
+  patient_login_id,
+  onDeleted,
+  onError,
+}) {
+  const [busy, setBusy] = useState(false);
 
-  const handleButtonClick = (e) => {
-    e.preventDefault();
-    const status = prop.patient_login_id.id_approved ? "approve" : "disapprove";
-    const reqOptions = {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        is_approved: status,
-        patient_login_id: prop.patient_login_id.login_id,
-      }),
-    };
-    console.log(reqOptions);
-    fetch("http://localhost:8080/approveDoctor", reqOptions)
-      .then((resp) => {
-        if (resp.ok) {
-          return resp.json();
-        } else {
-          throw new Error("Cannot change status");
-        }
-      })
-      .then((obj) => {
-        console.log(obj);
-        alert("Status Changed");
-      })
-      .catch((error) => alert("Server Error"));
-  };
-
-  const fetchDelete = () => {
-    console.log(`http://localhost:8080/deletePatient/${prop.patient_id}`);
-    fetch(`http://localhost:8080/deletePatient/${prop.patient_id}`, {
-      method: "DELETE",
-      headers: { "content-type": "application/json" },
-    }).then((resp) => {
-      alert("Deleted");
-      window.location.reload();
-    });
-  };
-
-  const handleDelete = (e) => {
-    e.preventDefault();
-    /* eslint-disable no-restricted-globals */
-    const result = confirm("Do you want to proceed?");
-    /* eslint-enable no-restricted-globals */
-    if (result) {
-      fetchDelete();
+  const handleDelete = async () => {
+    if (!window.confirm(`Delete patient ${first_name} ${last_name}?`)) {
+      return;
+    }
+    setBusy(true);
+    try {
+      await apiClient.delete(`/deletePatient/${patient_id}`);
+      onDeleted(patient_id);
+    } catch (error) {
+      onError(error.message || "Failed to delete patient.");
+    } finally {
+      setBusy(false);
     }
   };
-  return (
-    <>
-      <div className="card w-70 card-max ">
-        <div className="card-header text-center">
-          {" "}
-          Id: {prop.patient_id}, Login-id: {prop.patient_login_id.login_id}{" "}
-        </div>
 
-        <div className="card-body ">
-          <h5 className="card-title text-center">
-            {prop.first_name} {prop.last_name}
-            <span className="text-muted ">
-              <span> (</span>
-              {prop.patient_login_id.username}
-              <span>)</span>
-            </span>
-          </h5>
-          <hr />
+  return (
+    <div className="card card-max admin-entity-card">
+      <div className="card-header text-center">
+        Id: {patient_id}, Login-id: {patient_login_id?.login_id ?? "N/A"}
+      </div>
+
+      <div className="card-body">
+        <h5 className="card-title text-center">
+          {first_name} {last_name}{" "}
+          <span className="text-muted">
+            ({patient_login_id?.username ?? "N/A"})
+          </span>
+        </h5>
+        <hr />
+        <div className="d-flex flex-wrap align-items-center gap-2">
           <button
             className="btn btn-sm btn-outline-danger"
             onClick={handleDelete}
+            disabled={busy}
           >
-            <i class="bi bi-trash3"></i>Delete
+            <i className="bi bi-trash3"></i>Delete
           </button>
-
-          {prop.address}
-        </div>
-        <div className="card-footer text-muted text-center">
-          <i className="bi bi-telephone-fill"></i>
-          {prop.phone_number}
-          <i className="bi bi-envelope-at-fill"></i>
-          {prop.email_id}
+          <span className="ms-2 text-muted small">
+            {address}
+            {city || state || pincode
+              ? `, ${[city, state, pincode].filter(Boolean).join(" ")}`
+              : ""}
+          </span>
         </div>
       </div>
-    </>
+      <div className="card-footer text-muted text-center">
+        <i className="bi bi-telephone-fill"></i>
+        {phone_number}
+        <i className="bi bi-envelope-at-fill"></i>
+        {email_id}
+      </div>
+    </div>
   );
 }
 

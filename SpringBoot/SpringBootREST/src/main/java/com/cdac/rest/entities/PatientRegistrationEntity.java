@@ -1,5 +1,6 @@
 package com.cdac.rest.entities;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -9,26 +10,62 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name="patient")
-public class PatientRegistrationEntity 
-{
+@Table(name = "patient")
+public class PatientRegistrationEntity {
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	int patient_id;
-	
+
+	@Column(length = 100, nullable = false)
 	String first_name;
+
+	@Column(length = 100, nullable = false)
 	String last_name;
+
+	@Column(length = 255, nullable = false)
 	String address;
+
+	@Column(nullable = false, unique = true)
 	long phone_number;
+
+	@Column(length = 20, nullable = false)
 	String gender;
+
+	@Column(length = 255, nullable = false, unique = true)
 	String email_id;
+
+	@Column(length = 100, nullable = false)
 	String city;
+
+	@Column(length = 100, nullable = false)
 	String state;
-	long pincode; 
-	
+
+	@Column(nullable = false)
+	long pincode;
+
 	@OneToOne
-	@JoinColumn(name="patient_login_id")
+	@JoinColumn(name = "patient_login_id", unique = true)
 	LoginEntity patient_login_id;
+
+	public PatientRegistrationEntity() {
+		super();
+	}
+
+	public PatientRegistrationEntity(String first_name, String last_name, String address, long phone_number,
+			String gender, String email_id, String city, String state, long pincode, LoginEntity patient_login_id) {
+		super();
+		this.first_name = first_name;
+		this.last_name = last_name;
+		this.address = address;
+		this.phone_number = phone_number;
+		this.gender = gender;
+		this.email_id = email_id;
+		this.city = city;
+		this.state = state;
+		this.pincode = pincode;
+		this.patient_login_id = patient_login_id;
+	}
 
 	public int getPatient_id() {
 		return patient_id;
@@ -54,11 +91,11 @@ public class PatientRegistrationEntity
 		this.last_name = last_name;
 	}
 
-	public String getaddress() {
+	public String getAddress() {
 		return address;
 	}
 
-	public void setaddress(String address) {
+	public void setAddress(String address) {
 		this.address = address;
 	}
 
@@ -86,34 +123,35 @@ public class PatientRegistrationEntity
 		this.email_id = email_id;
 	}
 
+	public String getCity() {
+		return city;
+	}
+
+	public void setCity(String city) {
+		this.city = city;
+	}
+
+	public String getState() {
+		return state;
+	}
+
+	public void setState(String state) {
+		this.state = state;
+	}
+
+	public long getPincode() {
+		return pincode;
+	}
+
+	public void setPincode(long pincode) {
+		this.pincode = pincode;
+	}
+
 	public LoginEntity getPatient_login_id() {
 		return patient_login_id;
 	}
 
 	public void setPatient_login_id(LoginEntity patient_login_id) {
 		this.patient_login_id = patient_login_id;
-		
 	}
-
-	public PatientRegistrationEntity(String first_name, String last_name, String address, long phone_number,
-			String gender, String email_id, String city, String state, long pincode, LoginEntity patient_login_id) {
-		super();
-		this.first_name = first_name;
-		this.last_name = last_name;
-		this.address = address;
-		this.phone_number = phone_number;
-		this.gender = gender;
-		this.email_id = email_id;
-		this.city = city;
-		this.state = state;
-		this.pincode = pincode;
-		this.patient_login_id = patient_login_id;
-	}
-
-	public PatientRegistrationEntity() {
-		super();
-	}
-	
-	
-
 }

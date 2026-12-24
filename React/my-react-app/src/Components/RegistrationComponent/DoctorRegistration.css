@@ -1,0 +1,34 @@
+.registration-page .registration-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 0 16px 40px;
+}
+
+.registration-page .form-horizontal {
+  max-width: 560px;
+  width: 100%;
+}
+
+.registration-page .table td {
+  padding: 8px;
+  vertical-align: top;
+}
+
+.registration-page .text-help {
+  color: #dc3545;
+  display: block;
+  margin-top: 4px;
+}
+
+.registration-page legend {
+  margin-top: 24px;
+  margin-bottom: 16px;
+  font-size: 28px;
+  text-align: center;
+}
+
+.registration-page .button-center {
+  text-align: center;
+}

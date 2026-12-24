@@ -1,43 +1,50 @@
-import { React, useEffect, useState } from "react";
-import AdminDoctorEntity from "./DoctorEntity";
-
+import React, { useEffect, useState } from "react";
+import { apiClient } from "../../../api/client";
+import DoctorEntity from "./DoctorEntity";
 
 function PatientHomePage() {
   const [doctors, setDoctors] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:8080/getAllDoctor")
-      .then((resp) => {
-        if (resp.ok) {
-          return resp.json();
-        } else {
-          throw new Error("Failed to fetch doctors");
-        }
-      })
+    let active = true;
+    apiClient
+      .get("/getApprovedDoctors")
       .then((data) => {
-        console.log(data);
-        setDoctors(data);
+        if (active) setDoctors(Array.isArray(data) ? data : []);
       })
-      .catch((error) => {
-        alert("Error fetching doctors:", error);
+      .catch((err) => {
+        if (active) setError(err.message || "Error fetching doctors.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const card = doctors.map((item) => <AdminDoctorEntity {...item} />);
-
   return (
-    <>
-      <div className="PatientHomePage">
-        <legend></legend>
-        <div className="container w-100">
-          <div className="row">
-            {card.map((value) => (
-              <div className="col-lg-6"> {value} </div>
-            ))}
-          </div>
+    <div className="PatientHomePage container mt-4">
+      <legend>Available Doctors</legend>
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
         </div>
+      )}
+      {loading && <p className="text-muted">Loading doctors...</p>}
+      {!loading && doctors.length === 0 && !error && (
+        <p className="text-muted">No approved doctors are available right now.</p>
+      )}
+      <div className="row">
+        {doctors.map((item) => (
+          <div key={item.doctorid} className="col-lg-6">
+            <DoctorEntity {...item} />
+          </div>
+        ))}
       </div>
-    </>
+    </div>
   );
 }
 

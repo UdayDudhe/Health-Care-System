@@ -1,39 +1,72 @@
-import {React, useEffect , useState} from "react";
+import React, { useEffect, useState } from "react";
+import { apiClient } from "../../../api/client";
 import AdminDoctorEntity from "./AdminDoctorEntity";
 import "./AdminDoctorPage.css";
-//import getAllDoctor from "./getAllDoctor";
 
 function AdminDoctorPage() {
-
-    const [doctors, setDoctors] = useState([]);
+  const [doctors, setDoctors] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:8080/getAllDoctor")
-      .then(resp => {
-        if (resp.ok) {
-            return resp.json();
-        }else{
-            throw new Error("Failed to fetch doctors");
-        }
+    let active = true;
+    apiClient
+      .get("/getAllDoctor")
+      .then((data) => {
+        if (active) setDoctors(Array.isArray(data) ? data : []);
       })
-      .then(data => {
-        console.log(data);
-        setDoctors(data);
+      .catch((err) => {
+        if (active) setError(err.message || "Failed to fetch doctors.");
       })
-      .catch(error => {
-        alert("Error fetching doctors:", error);
+      .finally(() => {
+        if (active) setLoading(false);
       });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const card = doctors.map((item) => <AdminDoctorEntity{...item}/>);
+  const handleStatusChange = (doctorId, approved) => {
+    setError("");
+    setDoctors((prev) =>
+      prev.map((doc) =>
+        doc.doctorid === doctorId
+          ? {
+              ...doc,
+              doctor_login_id: { ...doc.doctor_login_id, is_approved: approved },
+            }
+          : doc
+      )
+    );
+  };
+
+  const handleDeleted = (doctorId) => {
+    setError("");
+    setDoctors((prev) => prev.filter((doc) => doc.doctorid !== doctorId));
+  };
 
   return (
-    <>
-      <legend>Admin's Doctor Management Page</legend>
-      <div className="container-fluid w-70">
-        {card}
-      </div>
-    </>
+    <div className="container-fluid admin-list-page">
+      <legend className="text-center">Admin Doctor Management</legend>
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
+      {loading && <p className="text-center text-muted">Loading doctors...</p>}
+      {!loading && doctors.length === 0 && !error && (
+        <p className="text-center text-muted">No doctors found.</p>
+      )}
+      {doctors.map((item) => (
+        <AdminDoctorEntity
+          key={item.doctorid}
+          {...item}
+          onStatusChange={handleStatusChange}
+          onDeleted={handleDeleted}
+          onError={setError}
+        />
+      ))}
+    </div>
   );
 }
 

@@ -1,58 +1,98 @@
 package com.cdac.rest.services;
 
 import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.cdac.rest.dto.DoctorRegistrationRequest;
 import com.cdac.rest.entities.DoctorRegistrationEntity;
 import com.cdac.rest.entities.LoginEntity;
+import com.cdac.rest.entities.RoleEntity;
+import com.cdac.rest.exceptions.ConflictException;
+import com.cdac.rest.exceptions.ResourceNotFoundException;
 import com.cdac.rest.repositories.DoctorRegistrationRepository;
-
-import jakarta.transaction.Transactional;
 
 @Service
 public class DoctorRegistrationService {
 
-	@Autowired
-	DoctorRegistrationRepository doctorRepo;
+	private static final int DOCTOR_ROLE_ID = 2;
+
+	private final DoctorRegistrationRepository doctorRepo;
+	private final LoginService loginService;
+	private final RoleService roleService;
+	private final PasswordEncoder passwordEncoder;
+
+	public DoctorRegistrationService(
+			DoctorRegistrationRepository doctorRepo,
+			LoginService loginService,
+			RoleService roleService,
+			PasswordEncoder passwordEncoder) {
+		this.doctorRepo = doctorRepo;
+		this.loginService = loginService;
+		this.roleService = roleService;
+		this.passwordEncoder = passwordEncoder;
+	}
 
 	public List<DoctorRegistrationEntity> getAllDoctor() {
 		return doctorRepo.findAll();
 	}
 
-	public DoctorRegistrationEntity saveDoctor(DoctorRegistrationEntity dre) {
-		return doctorRepo.save(dre);
+	public List<DoctorRegistrationEntity> getApprovedDoctors() {
+		return doctorRepo.findApprovedDoctors();
 	}
 
-	//login id 
-	public DoctorRegistrationEntity findDoctorById(int doctorLoginId) {
-		return doctorRepo.findDoctorById(doctorLoginId);
+	@Transactional
+	public DoctorRegistrationEntity registerDoctor(DoctorRegistrationRequest request) {
+		if (loginService.usernameExists(request.username())) {
+			throw new ConflictException("Username is already taken");
+		}
+		if (doctorRepo.existsByEmail(request.email())) {
+			throw new ConflictException("Email is already registered");
+		}
+		if (doctorRepo.existsByPhonenumber(request.phonenumber())) {
+			throw new ConflictException("Phone number is already registered");
+		}
+
+		RoleEntity doctorRole = roleService.getRole(DOCTOR_ROLE_ID);
+		String hashedPassword = passwordEncoder.encode(request.password());
+		LoginEntity login = loginService.save(new LoginEntity(request.username(), hashedPassword, doctorRole, false));
+
+		DoctorRegistrationEntity doctor = new DoctorRegistrationEntity(
+				request.first_name(),
+				request.last_name(),
+				request.address(),
+				request.city(),
+				request.state(),
+				request.pincode(),
+				request.phonenumber(),
+				request.email(),
+				request.gender(),
+				request.description(),
+				request.image(),
+				request.specialization(),
+				request.education(),
+				request.experience(),
+				login);
+		return doctorRepo.save(doctor);
 	}
-	
-	//primary key 
-	 public DoctorRegistrationEntity getDoctorById(int doctorId) {
-	        return doctorRepo.findById(doctorId).orElse(null);
-	    }
-	  
 
-//	public int registerDoctor( String firstname, String lastname,
-//			 String paddress,  long pphoneno,
-//			 String pgender, String pemail,
-//			 String pcity, String pstate,
-//			String pdescription, String pimage,
-//			  String pspecialization, String peducation,
-//			  long ppincode, int DoctorLoginId) {
-//		return doctorRepo.updateDoctor(firstname, lastname, paddress, pphoneno, pgender, pemail, pcity, pstate, pdescription, pimage, pspecialization, peducation, ppincode, DoctorLoginId);
-//	}
-
-	public void deleteDoctorById(int doctor_id) {
-		doctorRepo.deleteById(doctor_id);
+	public DoctorRegistrationEntity findDoctorByLoginId(int doctorLoginId) {
+		return doctorRepo.findDoctorByLoginId(doctorLoginId)
+				.orElseThrow(() -> new ResourceNotFoundException("Doctor not found for login ID: " + doctorLoginId));
 	}
-//	 @Transactional
-//	    public int approveDoctor(LoginEntity doctorLoginId) {
-//	        return doctorRepo.updateApprovalStatus(true, doctorLoginId);
-//	    }
 
+	public DoctorRegistrationEntity getDoctorById(int doctorId) {
+		return doctorRepo.findById(doctorId)
+				.orElseThrow(() -> new ResourceNotFoundException("Doctor not found: " + doctorId));
+	}
+
+	@Transactional
+	public void deleteDoctorById(int doctorId) {
+		if (!doctorRepo.existsById(doctorId)) {
+			throw new ResourceNotFoundException("Doctor not found: " + doctorId);
+		}
+		doctorRepo.deleteById(doctorId);
+	}
 }

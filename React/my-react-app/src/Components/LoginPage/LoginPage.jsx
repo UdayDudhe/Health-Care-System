@@ -1,107 +1,123 @@
 import React, { useReducer, useState } from "react";
 import "./LoginPage.css";
-import "bootstrap/dist/css/bootstrap.min.css";
 import { useNavigate } from "react-router-dom";
+import { apiClient } from "../../api/client";
+import { useAuth } from "../../context/AuthContext";
+
+const INITIAL_FORM = {
+  username: "",
+  password: "",
+};
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "update":
+      return { ...state, [action.fld]: action.val };
+    case "reset":
+      return INITIAL_FORM;
+    default:
+      return state;
+  }
+}
 
 function LoginPage() {
-  //inital object
-  const init = {
-    username: "",
-    password: "",
-  };
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [info, dispatch] = useReducer(reducer, INITIAL_FORM);
+  const [msg, setMsg] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  //function for dispatcher
-  const reducer = (state, action) => {
-    switch (action.type) {
-      case "update":
-        return { ...state, [action.fld]: action.val };
-      case "reset":
-        return init;
-      default:
+  const sendData = async (e) => {
+    e.preventDefault();
+    if (!info.username.trim() || !info.password) {
+      setMsg("Please enter both username and password.");
+      return;
+    }
+
+    setSubmitting(true);
+    setMsg("");
+    try {
+      const obj = await apiClient.post(
+        "/verifyLogin",
+        {
+          username: info.username.trim(),
+          password: info.password,
+        },
+        { skipAuth: true }
+      );
+
+      if (!obj || !obj.is_approved) {
+        setMsg("Account is pending admin approval.");
+        return;
+      }
+
+      login(obj);
+      const role = (obj.role_name || "").toUpperCase();
+      if (role === "ADMIN") {
+        navigate("/adminDoctor");
+      } else if (role === "DOCTOR") {
+        navigate("/docHome");
+      } else if (role === "PATIENT") {
+        navigate("/patientHome");
+      } else {
+        setMsg("Unrecognized user role.");
+      }
+    } catch (error) {
+      if (error.status === 401) {
+        setMsg("Invalid username or password.");
+      } else if (error.status === 403) {
+        setMsg(error.message || "Request not approved.");
+      } else if (error.status === 400) {
+        setMsg(error.message || "Please enter valid credentials.");
+      } else {
+        navigate("/serverError");
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const navigate = useNavigate();
-  const [info, dispatch] = useReducer(reducer, init);
-  const [msg, setMsg] = useState("");
-  const sendData = (e) => {
-    e.preventDefault();
-    const reqOptions = {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(info),
-    };
-    fetch("http://localhost:8080/verifyLogin", reqOptions)
-      .then((resp) => {
-        if (!resp.ok) {
-          throw new Error(`Service Error: ${resp.status}`);
-        }
-        return resp.text();
-      })
-      .then((text) => (text.length ? JSON.parse(text) : {}))
-      .then((obj) => {
-        if (Object.keys(obj).length === 0) {
-          setMsg("Account not found");
-        } else {
-          localStorage.setItem('loginId', obj.login_id); 
-          localStorage.setItem('username', obj.username);
-          if (obj.id_approved === false) {
-            setMsg("Request not approved");
-          } else {
-            if (obj.role_id.roleid === 1) {
-              navigate("/adminDoctor");
-            } else if (obj.role_id.roleid === 2) {
-              navigate("/docHome");
-            } else if (obj.role_id.roleid === 3) {
-              navigate("/patientHome");
-            }
-          }
-        }
-      })
-      .catch((error) => {
-        navigate("/serverError");
-      });
-  };
-
   return (
-    <>
+    <div className="login-page">
       <div className="form-Container">
         <span id="login-label">Login</span>
 
-        <form method="POST">
+        <form onSubmit={sendData} noValidate>
           <div className="form-group">
-            <label htmlFor="">User id</label>
+            <label htmlFor="username">User ID</label>
             <input
               type="text"
               name="username"
               id="username"
               className="form-control"
               value={info.username}
-              onChange={(e) => {
+              onChange={(e) =>
                 dispatch({
                   type: "update",
                   fld: "username",
                   val: e.target.value,
-                });
-              }}
+                })
+              }
+              required
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="">Password</label>
+            <label htmlFor="password">Password</label>
             <input
               type="password"
               name="password"
               id="password"
               className="form-control"
               value={info.password}
-              onChange={(e) => {
+              onChange={(e) =>
                 dispatch({
                   type: "update",
                   fld: "password",
                   val: e.target.value,
-                });
-              }}
+                })
+              }
+              required
             />
           </div>
 
@@ -109,16 +125,20 @@ function LoginPage() {
             <button
               type="submit"
               className="btn btn-primary"
-              onClick={(e) => sendData(e)}
+              disabled={submitting}
             >
-              Login
+              {submitting ? "Signing in..." : "Login"}
             </button>
           </div>
 
-          <div className="error">{msg}</div>
+          {msg && (
+            <div className="error" role="alert">
+              {msg}
+            </div>
+          )}
         </form>
       </div>
-    </>
+    </div>
   );
 }
 
