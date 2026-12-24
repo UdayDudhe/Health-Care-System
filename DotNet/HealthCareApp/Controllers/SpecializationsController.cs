@@ -1,107 +1,83 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
+using HealthCareApp.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using HealthCareApp.Models;
 
-namespace HealthCareApp.Controllers
+namespace HealthCareApp.Controllers;
+
+/// <summary>
+/// Manages medical specializations. Configure authentication/authorization before exposing write endpoints publicly.
+/// </summary>
+[Route("api/[controller]")]
+[ApiController]
+public class SpecializationsController : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class SpecializationsController : ControllerBase
+    private readonly HealthcareContext _context;
+
+    public SpecializationsController(HealthcareContext context)
     {
-        private readonly HealthcareContext _context;
+        _context = context;
+    }
 
-        public SpecializationsController(HealthcareContext context)
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<Specialization>>> GetSpecializations()
+    {
+        return await _context.Specializations.AsNoTracking().ToListAsync();
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<Specialization>> GetSpecialization(int id)
+    {
+        var specialization = await _context.Specializations.FindAsync(id);
+        return specialization is null ? NotFound() : specialization;
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> PutSpecialization(int id, [FromBody] SpecializationUpdateRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name))
         {
-            _context = context;
+            return BadRequest("Specialization name is required.");
         }
 
-        // GET: api/Specializations
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Specialization>>> GetSpecializations()
+        var existing = await _context.Specializations.FindAsync(id);
+        if (existing is null)
         {
-            return await _context.Specializations.ToListAsync();
+            return NotFound();
         }
 
-        // GET: api/Specializations/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Specialization>> GetSpecialization(int id)
+        existing.Specialization1 = request.Name.Trim();
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<Specialization>> PostSpecialization([FromBody] SpecializationUpdateRequest request)
+    {
+        if (string.IsNullOrWhiteSpace(request.Name))
         {
-            var specialization = await _context.Specializations.FindAsync(id);
-
-            if (specialization == null)
-            {
-                return NotFound();
-            }
-
-            return specialization;
+            return BadRequest("Specialization name is required.");
         }
 
-        // PUT: api/Specializations/5
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPut("{id}")]
-        public async Task<IActionResult> PutSpecialization(int id, Specialization specialization)
+        var specialization = new Specialization { Specialization1 = request.Name.Trim() };
+        _context.Specializations.Add(specialization);
+        await _context.SaveChangesAsync();
+
+        return CreatedAtAction(nameof(GetSpecialization), new { id = specialization.Spid }, specialization);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteSpecialization(int id)
+    {
+        var specialization = await _context.Specializations.FindAsync(id);
+        if (specialization is null)
         {
-            if (id != specialization.Spid)
-            {
-                return BadRequest();
-            }
-
-            _context.Entry(specialization).State = EntityState.Modified;
-
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!SpecializationExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            return NoContent();
+            return NotFound();
         }
 
-        // POST: api/Specializations
-        // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
-        [HttpPost]
-        public async Task<ActionResult<Specialization>> PostSpecialization(Specialization specialization)
-        {
-            _context.Specializations.Add(specialization);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction("GetSpecialization", new { id = specialization.Spid }, specialization);
-        }
-
-        // DELETE: api/Specializations/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteSpecialization(int id)
-        {
-            var specialization = await _context.Specializations.FindAsync(id);
-            if (specialization == null)
-            {
-                return NotFound();
-            }
-
-            _context.Specializations.Remove(specialization);
-            await _context.SaveChangesAsync();
-
-            return NoContent();
-        }
-
-        private bool SpecializationExists(int id)
-        {
-            return _context.Specializations.Any(e => e.Spid == id);
-        }
+        _context.Specializations.Remove(specialization);
+        await _context.SaveChangesAsync();
+        return NoContent();
     }
 }
+
+public record SpecializationUpdateRequest(string Name);

@@ -1,21 +1,20 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 function ErrorPage() {
-
-
   return (
-    <>
-      <div class="d-flex align-items-center justify-content-center vh-100">
-            <div class="text-center">
-                <h1 class="display-1 fw-bold">503</h1>
-                <p class="fs-3"> <span class="text-danger">Opps! </span>Server is Not Availabe</p>
-                <p class="lead">
-                HTTP 503 Server has been shutdown
-                  </p>
-                <a href="/" class="btn btn-primary">Go Home</a>
-            </div>
-        </div>
-    </>
+    <div className="d-flex align-items-center justify-content-center vh-100">
+      <div className="text-center">
+        <h1 className="display-1 fw-bold">503</h1>
+        <p className="fs-3">
+          <span className="text-danger">Oops! </span>Server is Not Available
+        </p>
+        <p className="lead">HTTP 503 — Service is currently unavailable.</p>
+        <Link to="/" className="btn btn-primary">
+          Go Home
+        </Link>
+      </div>
+    </div>
   );
 }
 

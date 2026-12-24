@@ -1,18 +1,24 @@
-.navbar-text {
+.app-navbar .navbar-text {
   color: lightgray;
   margin-right: 25px;
+  text-decoration: none;
 }
 
-.navbar-brand {
+.app-navbar .navbar-text:hover {
+  color: #fff;
+}
+
+.app-navbar .navbar-brand {
   margin-left: 10px;
 }
 
-.navbar{
+.app-navbar.navbar {
   display: flex;
   justify-content: space-between;
+  padding-right: 12px;
 }
 
-.btn{
-  margin-right: 10px;
-  padding: 5px;
+.app-navbar .nav-actions {
+  display: flex;
+  align-items: center;
 }

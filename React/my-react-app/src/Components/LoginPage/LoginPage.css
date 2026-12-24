@@ -1,47 +1,43 @@
-.form-Container {
+.login-page .form-Container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   border: 2px solid #2180b6;
-  padding: 20px;
-  border-radius: 5px;
+  padding: 24px;
+  border-radius: 6px;
   background-color: #fff;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
-  margin: 30vh auto;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  margin: 18vh auto;
   max-width: 400px;
 }
 
-.form-group {
+.login-page .form-group {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
+  width: 100%;
+  margin-bottom: 16px;
 }
 
-#login-label {
+.login-page #login-label {
   font-size: 25px;
+  font-weight: 600;
 }
 
-form {
-  margin-top: 20px;
+.login-page form {
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  height: 250px;
-  
+  width: 100%;
 }
 
-.error {
-  color: red;
+.login-page .error {
+  color: #dc3545;
   margin-top: 10px;
-
+  text-align: center;
 }
 
-.button-container {
+.login-page .button-container {
   margin-top: 10px;
-  max-width: 100%; 
-  overflow: hidden; 
-  text-overflow: ellipsis;
 }

@@ -1,13 +1,9 @@
-.card-max{
-    max-width: 700px;
-    margin: 30px;
-    min-width: 500px;
+.admin-entity-card.card-max {
+  max-width: 700px;
+  margin: 24px auto;
+  background-color: lightcyan;
 }
 
-.card{
-    background-color:lightcyan
-}
-
-.bi{
-    margin:5px ;
+.admin-entity-card .bi {
+  margin: 5px;
 }

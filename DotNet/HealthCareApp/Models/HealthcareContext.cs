@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Pomelo.EntityFrameworkCore.MySql.Scaffolding.Internal;
@@ -39,8 +39,13 @@ public partial class HealthcareContext : DbContext
     public virtual DbSet<State> States { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseMySql("server=localhost;port=3306;user=root;password=root;database=healthcare", Microsoft.EntityFrameworkCore.ServerVersion.Parse("8.0.35-mysql"));
+    {
+        if (!optionsBuilder.IsConfigured)
+        {
+            throw new InvalidOperationException(
+                "HealthcareContext must be configured via dependency injection using ConnectionStrings:Healthcare.");
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -139,24 +144,25 @@ public partial class HealthcareContext : DbContext
                 .HasMaxLength(45)
                 .HasColumnName("education");
             entity.Property(e => e.Email)
-                .HasMaxLength(45)
+                .HasMaxLength(255)
                 .HasColumnName("email");
+            entity.Property(e => e.Experience).HasColumnName("experience");
             entity.Property(e => e.FirstName)
-                .HasMaxLength(20)
+                .HasMaxLength(100)
                 .HasColumnName("first_name");
             entity.Property(e => e.Gender)
-                .HasMaxLength(10)
+                .HasMaxLength(20)
                 .HasColumnName("gender");
             entity.Property(e => e.Image).HasColumnName("image");
             entity.Property(e => e.LastName)
-                .HasMaxLength(20)
+                .HasMaxLength(100)
                 .HasColumnName("last_name");
             entity.Property(e => e.Phonenumber).HasColumnName("phonenumber");
             entity.Property(e => e.Pincode)
                 .HasMaxLength(255)
                 .HasColumnName("pincode");
             entity.Property(e => e.Specialization)
-                .HasMaxLength(20)
+                .HasMaxLength(255)
                 .HasColumnName("specialization");
             entity.Property(e => e.State)
                 .HasMaxLength(255)
@@ -263,16 +269,16 @@ public partial class HealthcareContext : DbContext
                 .HasMaxLength(45)
                 .HasColumnName("city");
             entity.Property(e => e.EmailId)
-                .HasMaxLength(25)
+                .HasMaxLength(255)
                 .HasColumnName("email_id");
             entity.Property(e => e.FirstName)
-                .HasMaxLength(20)
+                .HasMaxLength(100)
                 .HasColumnName("first_name");
             entity.Property(e => e.Gender)
-                .HasMaxLength(10)
+                .HasMaxLength(20)
                 .HasColumnName("gender");
             entity.Property(e => e.LastName)
-                .HasMaxLength(20)
+                .HasMaxLength(100)
                 .HasColumnName("last_name");
             entity.Property(e => e.PatientLoginId).HasColumnName("patient_login_id");
             entity.Property(e => e.PhoneNumber).HasColumnName("phone_number");

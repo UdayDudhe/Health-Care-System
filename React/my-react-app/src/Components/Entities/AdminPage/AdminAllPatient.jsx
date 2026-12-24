@@ -1,37 +1,57 @@
-import {React, useState, useEffect}from "react";
+import React, { useEffect, useState } from "react";
+import { apiClient } from "../../../api/client";
 import AdminPatientEntity from "./AdminPatientEntity";
 import "./AdminDoctorPage.css";
 
 function AdminAllPatient() {
-
-  const [doctors, setDoctors] = useState([]);
+  const [patients, setPatients] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://localhost:8080/getAllPatient")
-      .then(resp => {
-        if (resp.ok) {
-            return resp.json();
-        }else{
-            throw new Error("Failed to fetch doctors");
-        }
+    let active = true;
+    apiClient
+      .get("/getAllPatient")
+      .then((data) => {
+        if (active) setPatients(Array.isArray(data) ? data : []);
       })
-      .then(data => {
-        console.log(data);
-        setDoctors(data);
+      .catch((err) => {
+        if (active) setError(err.message || "Failed to fetch patients.");
       })
-      .catch(error => {
-        alert("Error fetching doctors:", error);
+      .finally(() => {
+        if (active) setLoading(false);
       });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const card = doctors.map((item) => <AdminPatientEntity{...item}/>);
+  const handleDeleted = (patientId) => {
+    setError("");
+    setPatients((prev) => prev.filter((p) => p.patient_id !== patientId));
+  };
+
   return (
-    <>
-        <legend>Admin Patient Management</legend>
-      <div className="container-fluid w-70">
-        {card}
-      </div>
-    </>
+    <div className="container-fluid admin-list-page">
+      <legend className="text-center">Admin Patient Management</legend>
+      {error && (
+        <div className="alert alert-danger" role="alert">
+          {error}
+        </div>
+      )}
+      {loading && <p className="text-center text-muted">Loading patients...</p>}
+      {!loading && patients.length === 0 && !error && (
+        <p className="text-center text-muted">No patients found.</p>
+      )}
+      {patients.map((item) => (
+        <AdminPatientEntity
+          key={item.patient_id}
+          {...item}
+          onDeleted={handleDeleted}
+          onError={setError}
+        />
+      ))}
+    </div>
   );
 }
 

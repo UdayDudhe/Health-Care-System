@@ -1,5 +1,5 @@
-.container-fluid{
-    justify-content: center;
-    margin-top: 100px;
-    max-width: 600px;
+.admin-list-page {
+  justify-content: center;
+  margin-top: 32px;
+  max-width: 760px;
 }

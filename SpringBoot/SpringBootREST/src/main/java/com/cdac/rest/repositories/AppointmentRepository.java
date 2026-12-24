@@ -10,12 +10,11 @@ import com.cdac.rest.entities.DoctorRegistrationEntity;
 import com.cdac.rest.entities.PatientRegistrationEntity;
 
 @Repository
-public interface AppointmentRepository extends JpaRepository<Appointment,Integer> {
-	
-    List<Appointment> findByDoctorIdAndAppointmentDate(DoctorRegistrationEntity doctorId, String appointmentDate);
-    
-    List<Appointment>findByPatientId(PatientRegistrationEntity patientId);
-    
-    List<Appointment>findByDoctorId( DoctorRegistrationEntity doctorLoginId);
+public interface AppointmentRepository extends JpaRepository<Appointment, Integer> {
 
+	List<Appointment> findByDoctorIdAndAppointmentDate(DoctorRegistrationEntity doctorId, String appointmentDate);
+
+	List<Appointment> findByPatientId(PatientRegistrationEntity patientId);
+
+	List<Appointment> findByDoctorId(DoctorRegistrationEntity doctorId);
 }
